@@ -1,0 +1,49 @@
+cmake_path(GET CMAKE_CURRENT_LIST_DIR PARENT_PATH ACE_SRC)
+cmake_path(GET ACE_SRC PARENT_PATH ACE)
+
+set(VCPKG_CMAKE_SYSTEM_NAME MinGW)
+set(VCPKG_CMAKE_SYSTEM_VERSION 10.0)
+set(VCPKG_TARGET_ARCHITECTURE x64)
+
+set(VCPKG_CRT_LINKAGE dynamic)
+set(VCPKG_LIBRARY_LINKAGE static)
+
+set(VCPKG_POLICY_ONLY_RELEASE_CRT enabled)
+set(VCPKG_POLICY_DLLS_WITHOUT_LIBS enabled)
+
+set(VCPKG_CHAINLOAD_TOOLCHAIN_FILE "${ACE}/src/toolchains/mingw.cmake")
+
+if(PORT STREQUAL "zlib")
+  set(VCPKG_C_FLAGS "-DNO_GETENV -DNO_PUTENV")
+endif()
+
+if(PORT STREQUAL "bzip2")
+  set(VCPKG_C_FLAGS "-DBZ_STRICT_ANSI")
+endif()
+
+if(PORT STREQUAL "libjpeg-turbo")
+  set(VCPKG_C_FLAGS "-DNO_GETENV -DNO_PUTENV")
+endif()
+
+if(PORT STREQUAL "libpng")
+  set(VCPKG_C_FLAGS "-D_WIN32")
+endif()
+
+if(PORT STREQUAL "harfbuzz")
+  set(VCPKG_CMAKE_CONFIGURE_OPTIONS "-DCMAKE_LINKER=${ACE}/bin/ld.lld")
+endif()
+
+if(PORT STREQUAL "ncurses" OR PORT STREQUAL "ncurses-narrow")
+  set(VCPKG_C_FLAGS "--sysroot=${ACE}/sys/mingw --target=x86_64-w64-windows-gnu")
+endif()
+
+if(PORT STREQUAL "glm")
+  list(APPEND VCPKG_CMAKE_CONFIGURE_OPTIONS -DGLM_ENABLE_CXX_20=ON)
+  list(APPEND VCPKG_CMAKE_CONFIGURE_OPTIONS -DGLM_ENABLE_SIMD_AVX2=ON)
+endif()
+
+if(DEFINED VCPKG_C_FLAGS AND NOT DEFINED VCPKG_CXX_FLAGS)
+  set(VCPKG_CXX_FLAGS "${VCPKG_C_FLAGS}")
+endif()
+
+set(CMAKE_SYSTEM_PROGRAM_PATH "${ACE}/bin;${ACE}/build/src/powershell")

@@ -1,0 +1,17 @@
+set(Threads_FOUND TRUE)
+
+if(THREADS_PREFER_PTHREAD_FLAG)
+  set(CMAKE_THREAD_PREFER_PTHREAD TRUE)
+endif()
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
+  set(CMAKE_USE_WIN32_THREADS_INIT 1)
+  set(CMAKE_THREAD_LIBS_INIT "")
+else()
+  set(CMAKE_USE_PTHREADS_INIT 1)
+  set(CMAKE_THREAD_LIBS_INIT "")
+endif()
+
+if(NOT TARGET Threads::Threads)
+  add_library(Threads::Threads INTERFACE IMPORTED)
+endif()

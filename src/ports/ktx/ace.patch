@@ -1,0 +1,22 @@
+--- i/CMakeLists.txt
++++ w/CMakeLists.txt
+@@ -955,7 +955,7 @@ elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+     )
+     if (${clang_version} VERSION_GREATER_EQUAL "12.0.0")
+         add_source_file_compile_options( external/basisu/encoder/basisu_kernels_sse.cpp
+-            "-Wno-unused-parameter;-Wno-deprecated-copy;-Wno-uninitialized-const-reference"
++            "-Wno-unused-parameter;-Wno-deprecated-copy;-Wno-uninitialized-const-reference;-mno-avx;-mno-avx2;-msse4.1"
+         )
+     else()
+         add_source_file_compile_options( external/basisu/encoder/basisu_kernels_sse.cpp
+--- i/lib/astc_codec.cpp
++++ w/lib/astc_codec.cpp
+@@ -43,7 +43,7 @@
+ #else
+ // Provide pthreads support on windows
+ #define WIN32_LEAN_AND_MEAN
+-#include <Windows.h>
++#include <windows.h>
+ 
+ typedef HANDLE pthread_t;
+ typedef int pthread_attr_t;
