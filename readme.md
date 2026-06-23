@@ -43,8 +43,8 @@ sudo chmod 0755 /etc/profile.d/cmake.sh
 source /etc/profile.d/cmake.sh
 
 # Install toolchain.
-wget -qO /tmp/ace.tar.xz https://de.harm.dev/ace-0.1.tar.xz \
- && rm -rf /opt/ace && mkdir -p /opt/ace && tar xf /tmp/ace.tar.xz -C /opt/ace --strip-components=1
+wget -qO /tmp/ace.tar.xz https://de.harm.dev/ace-0.2-rc1.tar.xz \
+ && rm -rf /opt/ace && mkdir -p /opt/ace && tar xf /tmp/ace.tar.xz -C /opt/ace --strip-components=1 \
  && rm /tmp/ace.tar.xz
 
 sudo tee /etc/profile.d/ace.sh >/dev/null <<'EOF'
@@ -56,7 +56,7 @@ source /etc/profile.d/ace.sh
 ```
 
 #### Windows
-1. Download [Ace-0.1.7z](https://de.harm.dev/Ace-0.1.7z) and extract it to `C:`.
+1. Extract [Ace-0.1.7z](https://de.harm.dev/Ace-0.2-rc1.7z) to `C:`.
 2. Set the system environment variable `ACE` to `C:\Ace`.
 
 <!--

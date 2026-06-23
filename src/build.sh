@@ -28,6 +28,39 @@ if [ $# -eq 0 ]; then
   exit 0
 fi
 
+if [ "${1}" = "reset-ports" ] && [ "${2}" = "linux" ]; then
+  sudo \
+  VCPKG_DISABLE_METRICS=1 \
+  VCPKG_FORCE_SYSTEM_BINARIES=1 \
+  VCPKG_WORKS_SYSTEM_BINARIES=1 \
+  VCPKG_ROOT="${ACE}/build/src/vcpkg" \
+  PATH="${ACE}/build/src/powershell:${PATH}" \
+  build/src/vcpkg/vcpkg remove \
+    --recurse \
+    --overlay-ports="${ACE}/src/ports" \
+    --overlay-triplets="${ACE}/src/triplets" \
+    --downloads-root="${ACE}/build/downloads" \
+    --x-buildtrees-root="${ACE}/build/vcpkg/buildtrees" \
+    --x-packages-root="${ACE}/build/vcpkg/packages" \
+    --x-install-root="${ACE}/build/vcpkg" \
+    --feature-flags=-binarycaching \
+    --host-triplet=linux \
+    --triplet=linux \
+    zlib bzip2 liblzma lz4 brotli zstd libdeflate \
+    libjpeg-turbo libpng imath openjph openexr libyuv aom libavif draco \
+    freetype harfbuzz lunasvg plutovg plutosvg \
+    openssl spirv-headers spirv-tools glslang shaderc volk \
+    vulkan-headers vulkan-utility-libraries vulkan-memory-allocator \
+    convectionkernels meshoptimizer recastnavigation polyclipping \
+    simdjson fastgltf glm \
+    egl-registry opengl-registry ktx sdl3 \
+    liburing expat libffi \
+    wayland-protocols \
+    wayland
+  sudo rm -f build/vcpkg/linux.txt
+  exit 0
+fi
+
 if [ "${1}" = "stop" ] || [ "${1}" = "reset" ]; then
   print "Removing docker container ..."
   docker stop ace >/dev/null 2>&1 && docker rm ace >/dev/null 2>&1 || true
@@ -66,6 +99,11 @@ verify() {
     test -e "${i}" || error "File not found: ${i}"
   done
 }
+
+# ======================================================================================================================
+# version
+# ======================================================================================================================
+ACE_VERSION=0.2-rc1
 
 # ======================================================================================================================
 # downloads
@@ -204,13 +242,16 @@ if [ ! -d sys/linux ]; then
     sys/linux/usr/share \
     sys/linux/usr/lib/mime \
     sys/linux/usr/lib/valgrind \
+    sys/linux/usr/lib/x86_64-linux-gnu/gconv \
     sys/linux/usr/lib/x86_64-linux-gnu/libc.a \
     sys/linux/usr/lib/x86_64-linux-gnu/libanl.a \
     sys/linux/usr/lib/x86_64-linux-gnu/libBrokenLocale.a \
     sys/linux/usr/lib/x86_64-linux-gnu/libbsd.a \
     sys/linux/usr/lib/x86_64-linux-gnu/libcrypt.a \
     sys/linux/usr/lib/x86_64-linux-gnu/libdl.a \
+    sys/linux/usr/lib/x86_64-linux-gnu/libg.a \
     sys/linux/usr/lib/x86_64-linux-gnu/libm.a \
+    sys/linux/usr/lib/x86_64-linux-gnu/libmcheck.a \
     sys/linux/usr/lib/x86_64-linux-gnu/libmd.a \
     sys/linux/usr/lib/x86_64-linux-gnu/libmvec.a \
     sys/linux/usr/lib/x86_64-linux-gnu/libnsl.a \
@@ -221,24 +262,83 @@ if [ ! -d sys/linux ]; then
     sys/linux/usr/lib/x86_64-linux-gnu/libtirpc.a \
     sys/linux/usr/lib/x86_64-linux-gnu/libusb-1.0.a \
     sys/linux/usr/lib/x86_64-linux-gnu/libutil.a \
-    sys/linux/usr/lib/x86_64-linux-gnu/libxcb.a \
-    sys/linux/usr/lib/x86_64-linux-gnu/libxcb-xkb.a \
-    sys/linux/usr/lib/x86_64-linux-gnu/libXdmcp.a \
-    sys/linux/usr/lib/x86_64-linux-gnu/libXau.a \
     sys/linux/usr/lib/x86_64-linux-gnu/libX11.a \
-    sys/linux/usr/lib/x86_64-linux-gnu/libm-*.a
+    sys/linux/usr/lib/x86_64-linux-gnu/libXau.a \
+    sys/linux/usr/lib/x86_64-linux-gnu/libxcb-xkb.a \
+    sys/linux/usr/lib/x86_64-linux-gnu/libxcb.a \
+    sys/linux/usr/lib/x86_64-linux-gnu/libXdmcp.a \
+    sys/linux/usr/lib/x86_64-linux-gnu/libm-*.a \
+    sys/linux/usr/lib/x86_64-linux-gnu/libBrokenLocale.so* \
+    sys/linux/lib/x86_64-linux-gnu/libBrokenLocale.so*
 
-  echo 'GROUP ( AS_NEEDED ( librt.so.1 ) )'      > sys/linux/lib/x86_64-linux-gnu/librt.so
-  echo 'GROUP ( AS_NEEDED ( libanl.so.1 ) )'     > sys/linux/lib/x86_64-linux-gnu/libanl.so
-  echo 'GROUP ( AS_NEEDED ( libutil.so.1 ) )'    > sys/linux/lib/x86_64-linux-gnu/libutil.so
-  echo 'GROUP ( AS_NEEDED ( libpthread.so.0 ) )' > sys/linux/usr/lib/x86_64-linux-gnu/libpthread.so
-  echo 'GROUP ( AS_NEEDED ( libdl.so.2 ) )'      > sys/linux/usr/lib/x86_64-linux-gnu/libdl.so
+  # Kerberos
+  rm -f sys/linux/usr/lib/x86_64-linux-gnu/libgssapi_krb5.so*
+  rm -f sys/linux/usr/lib/x86_64-linux-gnu/libk5crypto.so*
+  rm -f sys/linux/usr/lib/x86_64-linux-gnu/libkrb5.so*
+  rm -f sys/linux/usr/lib/x86_64-linux-gnu/libkrb5support.so*
+  rm -f sys/linux/lib/x86_64-linux-gnu/libkeyutils.so*
+  rm -f sys/linux/lib/x86_64-linux-gnu/libcom_err.so*
+  rm -rf sys/linux/usr/lib/x86_64-linux-gnu/krb5
 
+  # RPC Framework
+  rm -f sys/linux/usr/lib/x86_64-linux-gnu/pkgconfig/libtirpc.pc
+  rm -f sys/linux/usr/lib/x86_64-linux-gnu/libtirpc.so*
+  rm -f sys/linux/lib/x86_64-linux-gnu/libtirpc.so*
+  rm -rf sys/linux/usr/include/tirpc
+
+  # NIS/NFS Name Service
+  rm -f sys/linux/usr/lib/x86_64-linux-gnu/pkgconfig/libnsl.pc
+  rm -f sys/linux/usr/lib/x86_64-linux-gnu/libnsl.so*
+  rm -f sys/linux/lib/x86_64-linux-gnu/libnsl.so*
+
+  # NSS Runtime Modules
+  rm -f sys/linux/usr/lib/x86_64-linux-gnu/libnss_compat.so*
+  rm -f sys/linux/usr/lib/x86_64-linux-gnu/libnss_hesiod.so*
+  rm -f sys/linux/lib/x86_64-linux-gnu/libnss_compat.so*
+  rm -f sys/linux/lib/x86_64-linux-gnu/libnss_dns.so*
+  rm -f sys/linux/lib/x86_64-linux-gnu/libnss_files.so*
+  rm -f sys/linux/lib/x86_64-linux-gnu/libnss_hesiod.so*
+
+  # Runtime Profiling
+  rm -f sys/linux/lib/x86_64-linux-gnu/libpcprofile.so*
+
+  # Runtime Malloc Debugging
+  rm -f sys/linux/usr/lib/x86_64-linux-gnu/libc_malloc_debug.so*
+  rm -f sys/linux/lib/x86_64-linux-gnu/libc_malloc_debug.so*
+
+  # Runtime Threads Debugging
+  rm -f sys/linux/usr/lib/x86_64-linux-gnu/libthread_db.so*
+  rm -f sys/linux/lib/x86_64-linux-gnu/libthread_db.so*
+
+  # Audit Plugin
+  rm -rf sys/linux/usr/lib/x86_64-linux-gnu/audit
+
+  # OpenSSL
+  rm -f sys/linux/usr/lib/x86_64-linux-gnu/libcrypto.so*
+  rm -f sys/linux/usr/lib/x86_64-linux-gnu/libssl.so*
+  rm -rf sys/linux/usr/lib/x86_64-linux-gnu/engines*
+  rm -rf sys/linux/usr/lib/x86_64-linux-gnu/ossl-modules
+
+  # Fix symlinks.
   proot -r sys/linux -w / \
     -b /usr/bin/symlinks \
     -b /lib64/ld-linux-x86-64.so.2 \
     -b /lib/x86_64-linux-gnu/libc.so.6 \
     /usr/bin/symlinks -csdr /
+
+  # Fix absolute links.
+  ln -sf ../lib/x86_64-linux-gnu/ld-linux-x86-64.so.2 sys/linux/lib64/ld-linux-x86-64.so.2
+
+  # Fix linker scripts.
+  echo 'OUTPUT_FORMAT(elf64-x86-64)' > sys/linux/usr/lib/x86_64-linux-gnu/libc.so
+  echo 'GROUP ( libc.so.6 libc_nonshared.a AS_NEEDED ( ld-linux-x86-64.so.2 ) )' \
+    >> sys/linux/usr/lib/x86_64-linux-gnu/libc.so
+
+  echo 'GROUP ( AS_NEEDED ( libc.so.6 ) )' > sys/linux/lib/x86_64-linux-gnu/librt.so
+  echo 'GROUP ( AS_NEEDED ( libc.so.6 ) )' > sys/linux/lib/x86_64-linux-gnu/libanl.so
+  echo 'GROUP ( AS_NEEDED ( libc.so.6 ) )' > sys/linux/lib/x86_64-linux-gnu/libutil.so
+  echo 'GROUP ( AS_NEEDED ( libc.so.6 ) )' > sys/linux/usr/lib/x86_64-linux-gnu/libpthread.so
+  echo 'GROUP ( AS_NEEDED ( libc.so.6 ) )' > sys/linux/usr/lib/x86_64-linux-gnu/libdl.so
 
   find sys/linux -type d -exec chmod 0755 '{}' ';'
   find sys/linux -type f -exec chmod 0644 '{}' ';'
@@ -1213,12 +1313,20 @@ fi
 # archives
 # ======================================================================================================================
 
-if [ ! -e Ace.7z ]; then
-  print "Creating Ace.7z ..."
-  env --chdir=build 7zr a "${ACE}/Ace.7z" Ace
+if [ ! -e Ace-${ACE_VERSION}.7z ]; then
+  print "Creating Ace-${ACE_VERSION}.7z ..."
+  env --chdir=build 7zr a "${ACE}/Ace-${ACE_VERSION}.7z" Ace
 fi
 
-if [ ! -e ace.tar.xz ]; then
-  print "Creating ace.tar.xz ..."
-  tar cJf ace.tar.xz bin include lib res share sys linux.cmake mingw.cmake
+if [ ! -e ace-${ACE_VERSION}.tar.xz ]; then
+  print "Creating ace-${ACE_VERSION}.tar.xz ..."
+  env --chdir=.. tar cJf ace/ace-${ACE_VERSION}.tar.xz --transform "s|^ace|ace-${ACE_VERSION}|" \
+    ace/bin \
+    ace/include \
+    ace/lib \
+    ace/res \
+    ace/share \
+    ace/sys \
+    ace/linux.cmake \
+    ace/mingw.cmake
 fi
