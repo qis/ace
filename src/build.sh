@@ -66,7 +66,7 @@ if [ "${1}" = "stop" ] || [ "${1}" = "reset" ]; then
   docker stop ace >/dev/null 2>&1 && docker rm ace >/dev/null 2>&1 || true
   if [ "${1}" = "reset" ]; then
     print "Removing build artifacts ..."
-    sudo rm -rf bin include lib libexec share sys \
+    sudo rm -rf bin doc include lib libexec man share sys \
       build/src/host/include/x86_64-ace-linux-gnu \
       build/src/host/lib/clang/22/lib/x86_64-ace-linux-gnu \
       build/src/host/lib/x86_64-ace-linux-gnu \
@@ -99,11 +99,6 @@ verify() {
     test -e "${i}" || error "File not found: ${i}"
   done
 }
-
-# ======================================================================================================================
-# version
-# ======================================================================================================================
-ACE_VERSION=0.2-rc1
 
 # ======================================================================================================================
 # downloads
@@ -216,6 +211,18 @@ if [ ! -x build/src/vcpkg/vcpkg ]; then
   print "Initializing vcpkg ..."
   env --chdir=build/src/vcpkg sh bootstrap-vcpkg.sh -disableMetrics
   verify build/src/vcpkg/vcpkg
+fi
+
+if [ ! -e build/src/downloads/cmake.tar.gz ]; then
+  print "Downloading cmake.tar.gz ..."
+  wget -qO build/src/downloads/cmake.tar.gz \
+    https://github.com/Kitware/CMake/releases/download/v4.3.3/cmake-4.3.3-linux-x86_64.tar.gz
+fi
+
+if [ ! -f build/src/downloads/cmake.zip ]; then
+  print "Downloading cmake.zip ..."
+  wget -qO build/src/downloads/cmake.zip \
+    https://github.com/Kitware/CMake/releases/download/v4.3.3/cmake-4.3.3-windows-x86_64.zip
 fi
 
 # ======================================================================================================================
@@ -1310,8 +1317,26 @@ if [ ! -e build/Ace/mingw.cmake ]; then
 fi
 
 # ======================================================================================================================
+# cmake
+# ======================================================================================================================
+
+if [ ! -e bin/cmake ]; then
+  print "Extracting cmake.tar.gz ..."
+  tar xf build/src/downloads/cmake.tar.gz -C "${ACE}" --strip-components=1
+  verify bin/cmake
+fi
+
+if [ ! -e build/Ace/bin/cmake.exe ]; then
+  print "Extracting cmake.zip ..."
+  bsdtar xf build/src/downloads/cmake.zip -C build/Ace --strip-components=1
+  verify build/Ace/bin/cmake.exe
+fi
+
+
+# ======================================================================================================================
 # archives
 # ======================================================================================================================
+ACE_VERSION=0.2
 
 if [ ! -e Ace-${ACE_VERSION}.7z ]; then
   print "Creating Ace-${ACE_VERSION}.7z ..."

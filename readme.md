@@ -30,22 +30,11 @@ Installation instructions.
 # Install dependencies.
 sudo apt install coreutils sudo tar wget xz-utils
 
-# Install CMake.
-wget -qO /tmp/cmake.tar.gz https://github.com/Kitware/CMake/releases/download/v4.3.3/cmake-4.3.3-linux-x86_64.tar.gz \
- && rm -rf /opt/cmake && mkdir -p /opt/cmake && tar xf /tmp/cmake.tar.gz -C /opt/cmake --strip-components=1 \
- && rm /tmp/cmake.tar.gz
-
-sudo tee /etc/profile.d/cmake.sh >/dev/null <<'EOF'
-export PATH="/opt/cmake/bin:${PATH}"
-EOF
-
-sudo chmod 0755 /etc/profile.d/cmake.sh
-source /etc/profile.d/cmake.sh
-
 # Install toolchain.
-wget -qO /tmp/ace.tar.xz https://de.harm.dev/ace-0.2-rc1.tar.xz \
- && rm -rf /opt/ace && mkdir -p /opt/ace && tar xf /tmp/ace.tar.xz -C /opt/ace --strip-components=1 \
- && rm /tmp/ace.tar.xz
+wget -O /tmp/ace.tar.xz https://de.harm.dev/ace-0.2.tar.xz && \
+sudo rm -rf /opt/ace && sudo mkdir -p /opt/ace && \
+sudo tar xf /tmp/ace.tar.xz -C /opt/ace --strip-components=1 && \
+rm /tmp/ace.tar.xz
 
 sudo tee /etc/profile.d/ace.sh >/dev/null <<'EOF'
 export ACE="/opt/ace"
@@ -56,7 +45,7 @@ source /etc/profile.d/ace.sh
 ```
 
 #### Windows
-1. Extract [Ace-0.1.7z](https://de.harm.dev/Ace-0.2-rc1.7z) to `C:`.
+1. Extract [Ace-0.1.7z](https://de.harm.dev/Ace-0.2.7z) to `C:`.
 2. Set the system environment variable `ACE` to `C:\Ace`.
 
 <!--
