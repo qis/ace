@@ -538,7 +538,7 @@ if [ ! -e bin/clang ]; then
   print "Stripping llvm binaries ..."
   rm -f bin/clang
   cp -a build/llvm-install/bin/clang-22 bin/clang
-  for i in clang-format clang-scan-deps clang-tidy clang++ clangd ld.lld lld lld-link dsymutil \
+  for i in clang-format clang-query clang-scan-deps clang-tidy clang++ clangd ld.lld lld lld-link dsymutil \
     llvm-ar llvm-cov llvm-cvtres llvm-cxxfilt llvm-dlltool llvm-dwarfdump llvm-dwp llvm-lib llvm-ml llvm-ml64 \
     llvm-mt llvm-nm llvm-objcopy llvm-objdump llvm-profdata llvm-ranlib llvm-rc llvm-readelf llvm-readobj \
     llvm-size llvm-strings llvm-strip llvm-symbolizer llvm-windres lldb lldb-argdumper lldb-dap lldb-server
@@ -1270,12 +1270,12 @@ fi
 if [ ! -e build/Ace/mingw.cmake ]; then
   print "Creating Ace ..."
   cp -R sys/mingw build/Ace
-  for i in clang clang-format clang-scan-deps clang-tidy clang++ clangd ld.lld lld lld-link dsymutil \
+  for i in clang clang-format clang-query clang-scan-deps clang-tidy clang++ clangd ld.lld lld lld-link dsymutil \
     llvm-ar llvm-cov llvm-cvtres llvm-cxxfilt llvm-dlltool llvm-dwarfdump llvm-dwp llvm-lib llvm-ml llvm-ml64 \
     llvm-mt llvm-nm llvm-objcopy llvm-objdump llvm-profdata llvm-ranlib llvm-rc llvm-readobj llvm-size \
     llvm-strings llvm-strip llvm-symbolizer llvm-windres lldb lldb-argdumper lldb-dap lldb-server
   do
-    rm -f build/Ace/bin/${i}
+    rm -f build/Ace/bin/${i}.exe
     cp -a build/windows/llvm-install/bin/${i}.exe build/Ace/bin/
   done
 
