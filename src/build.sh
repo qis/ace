@@ -1225,9 +1225,10 @@ if [ ! -e build/windows/llvm-install/lib/lua/lldb.dll ]; then
     install-clang-scan-deps-stripped \
     install-clang-stripped \
     install-clang-format-stripped \
+    install-clang-query-stripped \
     install-clang-tidy-stripped \
     install-clangd-stripped \
-    install-dsymutil-stripped \
+    install-dsymutil-stripped
 
   verify build/windows/llvm-install/lib/lua/lldb.dll
 fi
