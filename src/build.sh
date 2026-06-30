@@ -49,8 +49,8 @@ if [ "${1}" = "reset-ports" ] && [ "${2}" = "linux" ]; then
     zlib bzip2 liblzma lz4 brotli zstd libdeflate \
     libjpeg-turbo libpng imath openjph openexr libyuv aom libavif draco \
     freetype harfbuzz lunasvg plutovg plutosvg \
-    openssl spirv-headers spirv-tools glslang shaderc volk \
-    vulkan-headers vulkan-utility-libraries vulkan-memory-allocator \
+    utf8proc openssl spirv-headers spirv-tools glslang shaderc \
+    volk vulkan-headers vulkan-utility-libraries vulkan-memory-allocator \
     convectionkernels meshoptimizer recastnavigation polyclipping \
     simdjson fastgltf glm \
     egl-registry opengl-registry ktx sdl3 \
@@ -730,8 +730,8 @@ if [ ! -f build/vcpkg/linux.txt ]; then
     zlib[core] bzip2[core] liblzma[core] lz4[core] brotli[core] zstd[core] libdeflate[core,compression,decompression,gzip,zlib] \
     libjpeg-turbo[core] libpng[core] imath[core] openjph[core] openexr[core] libyuv[core] aom[core] libavif[core,aom] draco[core] \
     freetype[core,zlib,bzip2,brotli,png,subpixel-rendering] harfbuzz[core,freetype] lunasvg[core] plutovg[core] plutosvg[core] \
-    openssl[core,tools] spirv-headers[core] spirv-tools[core,tools] glslang[core,opt,tools] shaderc[core] volk[core] \
-    vulkan-headers[core] vulkan-utility-libraries[core] vulkan-memory-allocator[core] \
+    utf8proc[core] openssl[core,tools] spirv-headers[core] spirv-tools[core,tools] glslang[core,opt,tools] shaderc[core] \
+    volk[core] vulkan-headers[core] vulkan-utility-libraries[core] vulkan-memory-allocator[core] \
     convectionkernels[core] meshoptimizer[core] recastnavigation[core] polyclipping[core] \
     simdjson[core,deprecated,threads,utf8-validation] fastgltf[core] glm[core] \
     egl-registry[core] opengl-registry[core] ktx[core,vulkan] sdl3[core] \
@@ -1054,8 +1054,8 @@ if [ ! -f build/vcpkg/mingw.txt ]; then
     zlib[core] bzip2[core] liblzma[core] lz4[core] brotli[core] zstd[core] libdeflate[core,compression,decompression,gzip,zlib] \
     libjpeg-turbo[core] libpng[core] imath[core] openjph[core] openexr[core] libyuv[core] aom[core] libavif[core,aom] draco[core] \
     freetype[core,zlib,bzip2,brotli,png,subpixel-rendering] harfbuzz[core,freetype] lunasvg[core] plutovg[core] plutosvg[core] \
-    openssl[core,tools] spirv-headers[core] spirv-tools[core,tools] glslang[core,opt,tools] shaderc[core] volk[core] \
-    vulkan-headers[core] vulkan-utility-libraries[core] vulkan-memory-allocator[core] \
+    utf8proc[core] openssl[core,tools] spirv-headers[core] spirv-tools[core,tools] glslang[core,opt,tools] shaderc[core] \
+    volk[core] vulkan-headers[core] vulkan-utility-libraries[core] vulkan-memory-allocator[core] \
     convectionkernels[core] meshoptimizer[core] recastnavigation[core] polyclipping[core] \
     simdjson[core,deprecated,threads,utf8-validation] fastgltf[core] glm[core] \
     egl-registry[core] opengl-registry[core] ktx[core,vulkan] sdl3[core]
@@ -1337,7 +1337,7 @@ fi
 # ======================================================================================================================
 # archives
 # ======================================================================================================================
-ACE_VERSION=0.2
+ACE_VERSION=0.3-rc1
 
 if [ ! -e Ace-${ACE_VERSION}.7z ]; then
   print "Creating Ace-${ACE_VERSION}.7z ..."
