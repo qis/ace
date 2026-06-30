@@ -94,12 +94,17 @@ set(CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS "${ACE}/bin/clang-scan-deps" CACHE FILEPA
 # Linker Flags
 foreach(LINKER SHARED MODULE EXE)
   set(CMAKE_${LINKER}_LINKER_FLAGS_INIT "-pthread")
-  set(CMAKE_${LINKER}_LINKER_FLAGS_DEBUG_INIT "-Wl,--rpath=${CLANG_BUILD_RPATH} -L${ACE}/sys/linux/lib/debug")
-  set(CMAKE_${LINKER}_LINKER_FLAGS_RELEASE_INIT "-s -L${CLANG_BUILD_RPATH}/static -L${ACE}/sys/linux/lib/release")
-  set(CMAKE_${LINKER}_LINKER_FLAGS_MINSIZEREL_INIT "-s -L${CLANG_BUILD_RPATH}/static -L${ACE}/sys/linux/lib/release")
-  set(CMAKE_${LINKER}_LINKER_FLAGS_RELWITHDEBINFO_INIT "-Wl,--rpath=${CLANG_BUILD_RPATH} -L${ACE}/sys/linux/lib/debug")
-  set(CMAKE_${LINKER}_LINKER_FLAGS_COVERAGE_INIT "-Wl,--rpath=${CLANG_BUILD_RPATH} -L${ACE}/sys/linux/lib/debug")
-  set(CMAKE_${LINKER}_LINKER_FLAGS_PROFILE_INIT "-L${CLANG_BUILD_RPATH}/static -L${ACE}/sys/linux/lib/release")
+  if(BUILD_SHARED_LIBS)
+    string(APPEND CMAKE_${LINKER}_LINKER_FLAGS_INIT " -L${ACE}/sys/linux/lib/debug -Wl,--rpath=${CLANG_BUILD_RPATH}")
+  else()
+    string(APPEND CMAKE_${LINKER}_LINKER_FLAGS_INIT " -L${ACE}/sys/linux/lib/release -L${CLANG_BUILD_RPATH}/static")
+  endif()
+  set(CMAKE_${LINKER}_LINKER_FLAGS_DEBUG_INIT "")
+  set(CMAKE_${LINKER}_LINKER_FLAGS_RELEASE_INIT "-s")
+  set(CMAKE_${LINKER}_LINKER_FLAGS_MINSIZEREL_INIT "-s")
+  set(CMAKE_${LINKER}_LINKER_FLAGS_RELWITHDEBINFO_INIT "")
+  set(CMAKE_${LINKER}_LINKER_FLAGS_COVERAGE_INIT "")
+  set(CMAKE_${LINKER}_LINKER_FLAGS_PROFILE_INIT "")
 endforeach()
 
 # Configurations
