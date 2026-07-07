@@ -52,7 +52,7 @@ set(CMAKE_STRIP "${ACE}/bin/llvm-strip" CACHE FILEPATH "")
 set(CMAKE_SIZE "${ACE}/bin/llvm-size" CACHE FILEPATH "")
 
 set(CMAKE_RC_COMPILER "${ACE}/bin/llvm-windres" CACHE FILEPATH "")
-set(CMAKE_RC_FLAGS_INIT "-I ${CMAKE_SYSROOT}/include")
+set(CMAKE_RC_FLAGS_INIT "--codepage=65001 --include-dir=${CMAKE_SYSROOT}/include")
 
 if(ACE_ENABLE_CLANG_TIDY)
   set(CMAKE_C_CLANG_TIDY "${ACE}/bin/clang-tidy" CACHE FILEPATH "")
