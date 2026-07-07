@@ -28,7 +28,11 @@ if [ $# -eq 0 ]; then
   exit 0
 fi
 
-if [ "${1}" = "reset-ports" ] && [ "${2}" = "linux" ]; then
+if [ "${1}" = "reset-ports" ]; then
+  RESET_PORTS_SYSTEM=
+  if [ "${2}" = "linux" ]; then
+    RESET_PORTS_SYSTEM="liburing:linux expat:linux libffi:linux wayland-protocols:linux wayland:linux"
+  fi
   sudo \
   VCPKG_DISABLE_METRICS=1 \
   VCPKG_FORCE_SYSTEM_BINARIES=1 \
@@ -45,19 +49,15 @@ if [ "${1}" = "reset-ports" ] && [ "${2}" = "linux" ]; then
     --x-install-root="${ACE}/build/vcpkg" \
     --feature-flags=-binarycaching \
     --host-triplet=linux \
-    --triplet=linux \
-    zlib bzip2 liblzma lz4 brotli zstd libdeflate \
-    libjpeg-turbo libpng imath openjph openexr libyuv aom libavif draco \
-    freetype harfbuzz lunasvg plutovg plutosvg \
-    utf8proc openssl spirv-headers spirv-tools glslang shaderc \
-    volk vulkan-headers vulkan-utility-libraries vulkan-memory-allocator \
-    convectionkernels meshoptimizer recastnavigation polyclipping \
-    simdjson fastgltf glm \
-    egl-registry opengl-registry ktx sdl3 \
-    liburing expat libffi \
-    wayland-protocols \
-    wayland
-  sudo rm -f build/vcpkg/linux.txt
+    zlib:${2} bzip2:${2} liblzma:${2} lz4:${2} brotli:${2} zstd:${2} libdeflate:${2} \
+    libjpeg-turbo:${2} libpng:${2} imath:${2} openjph:${2} openexr:${2} libyuv:${2} aom:${2} libavif:${2} draco:${2} \
+    freetype:${2} harfbuzz:${2} lunasvg:${2} plutovg:${2} plutosvg:${2} \
+    utf8proc:${2} openssl:${2} spirv-headers:${2} spirv-tools:${2} glslang:${2} shaderc:${2} \
+    volk:${2} vulkan-headers:${2} vulkan-utility-libraries:${2} vulkan-memory-allocator:${2} \
+    convectionkernels:${2} meshoptimizer:${2} recastnavigation:${2} polyclipping:${2} \
+    simdjson:${2} fastgltf:${2} glm:${2} egl-registry:${2} opengl-registry:${2} ktx:${2} sdl3:${2} \
+    ${RESET_PORTS_SYSTEM}
+  sudo rm -f build/vcpkg/${2}.txt
   exit 0
 fi
 
@@ -233,7 +233,8 @@ if [ ! -d sys/linux ]; then
   mkdir -p sys/linux
   PACKAGES="linux-libc-dev,libc6-dev,libbsd-dev"
   PACKAGES="${PACKAGES},libudev-dev,libusb-1.0-0-dev"
-  PACKAGES="${PACKAGES},libxkbcommon-dev,libxkbcommon-x11-dev,libx11-dev"
+  PACKAGES="${PACKAGES},libxkbcommon-dev,libxkbcommon-x11-dev,libx11-dev,libxext-dev"
+  PACKAGES="${PACKAGES},libxcursor-dev,libxi-dev,libxrandr-dev,libxfixes-dev,libxrender-dev,libxss-dev,libxtst-dev"
   mmdebstrap --mode=root --variant=extract --architectures=amd64 --include="${PACKAGES}" \
     bookworm sys/linux http://mirror.yandex.ru/debian
 
@@ -269,11 +270,9 @@ if [ ! -d sys/linux ]; then
     sys/linux/usr/lib/x86_64-linux-gnu/libtirpc.a \
     sys/linux/usr/lib/x86_64-linux-gnu/libusb-1.0.a \
     sys/linux/usr/lib/x86_64-linux-gnu/libutil.a \
-    sys/linux/usr/lib/x86_64-linux-gnu/libX11.a \
-    sys/linux/usr/lib/x86_64-linux-gnu/libXau.a \
     sys/linux/usr/lib/x86_64-linux-gnu/libxcb-xkb.a \
     sys/linux/usr/lib/x86_64-linux-gnu/libxcb.a \
-    sys/linux/usr/lib/x86_64-linux-gnu/libXdmcp.a \
+    sys/linux/usr/lib/x86_64-linux-gnu/libX*.a \
     sys/linux/usr/lib/x86_64-linux-gnu/libm-*.a \
     sys/linux/usr/lib/x86_64-linux-gnu/libBrokenLocale.so* \
     sys/linux/lib/x86_64-linux-gnu/libBrokenLocale.so*
