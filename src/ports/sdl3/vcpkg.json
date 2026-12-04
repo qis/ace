@@ -1,6 +1,6 @@
 {
   "name": "sdl3",
-  "version": "3.4.10",
+  "version": "3.4.18",
   "description": "Simple DirectMedia Layer",
   "homepage": "https://www.libsdl.org",
   "license": "Zlib AND MIT AND Apache-2.0",

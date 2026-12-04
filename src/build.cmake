@@ -45,16 +45,12 @@ ace_set(LLVM_ENABLE_LTO "Thin" STRING)
 ace_set(LLVM_ENABLE_RTTI OFF BOOL)
 ace_set(LLVM_INCLUDE_BENCHMARKS OFF BOOL)
 ace_set(LLVM_INCLUDE_EXAMPLES OFF BOOL)
+ace_set(LLVM_INCLUDE_TESTS OFF BOOL)
 ace_set(LLVM_INCLUDE_DOCS OFF BOOL)
-
-# Needed for the generate-profdata target.
-# Should be fixed in LLVM 23, so that tests can be disabled for all stages.
-ace_set(LLVM_INCLUDE_TESTS ON BOOL)
 
 set(RUNTIMES_CMAKE_ARGS
   "-DCMAKE_SYSROOT=${ACE}/sys/linux"
   "-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON"
-  "-DCMAKE_COMPILER_TARGET=x86_64-ace-linux-gnu"
   "-DCMAKE_C_COMPILER_TARGET=x86_64-ace-linux-gnu"
   "-DCMAKE_CXX_COMPILER_TARGET=x86_64-ace-linux-gnu"
   "-DCMAKE_ASM_COMPILER_TARGET=x86_64-ace-linux-gnu"
@@ -122,6 +118,8 @@ ace_set(LLDB_ENABLE_LIBEDIT ON BOOL)
 ace_set(LLDB_ENABLE_PYTHON OFF BOOL)
 ace_set(LLDB_ENABLE_SWIG ON BOOL)
 ace_set(LLDB_ENABLE_LUA ON BOOL)
+ace_set(LLDB_ENABLE_DYNAMIC_SCRIPTINTERPRETERS OFF BOOL)
+ace_set(LUA_MATH_LIBRARY "${ACE}/sys/linux/usr/lib/x86_64-linux-gnu/libm.so" FILEPATH)
 
 ace_set1(DEFAULT_SYSROOT "${ACE}/sys/linux" STRING)
 ace_set2(DEFAULT_SYSROOT "${ACE}/sys/linux" STRING)

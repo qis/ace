@@ -17,8 +17,8 @@ print() {
 
 if [ $# -eq 0 ]; then
   if [ ! -f build/docker ] || [ src/Dockerfile -nt build/docker ]; then
-    docker pull cr.yandex/mirror/library/debian:12-slim
-    docker tag cr.yandex/mirror/library/debian:12-slim debian:12-slim
+    #docker pull cr.yandex/mirror/library/debian:12-slim
+    #docker tag cr.yandex/mirror/library/debian:12-slim debian:12-slim
     mkdir -p build; docker build -t ace -f src/Dockerfile build
     touch build/docker
   fi
@@ -50,7 +50,7 @@ if [ "${1}" = "reset-ports" ]; then
     --feature-flags=-binarycaching \
     --host-triplet=linux \
     zlib:${2} bzip2:${2} liblzma:${2} lz4:${2} brotli:${2} zstd:${2} libdeflate:${2} \
-    libjpeg-turbo:${2} libpng:${2} imath:${2} openjph:${2} openexr:${2} libyuv:${2} aom:${2} libavif:${2} draco:${2} \
+    libjpeg-turbo:${2} libspng:${2} imath:${2} openjph:${2} openexr:${2} libyuv:${2} aom:${2} libavif:${2} draco:${2} \
     freetype:${2} harfbuzz:${2} lunasvg:${2} plutovg:${2} plutosvg:${2} \
     utf8proc:${2} openssl:${2} spirv-headers:${2} spirv-tools:${2} glslang:${2} shaderc:${2} \
     volk:${2} vulkan-headers:${2} vulkan-utility-libraries:${2} vulkan-memory-allocator:${2} \
@@ -68,7 +68,7 @@ if [ "${1}" = "stop" ] || [ "${1}" = "reset" ]; then
     print "Removing build artifacts ..."
     sudo rm -rf bin doc include lib libexec man share sys \
       build/src/host/include/x86_64-ace-linux-gnu \
-      build/src/host/lib/clang/22/lib/x86_64-ace-linux-gnu \
+      build/src/host/lib/clang/23/lib/x86_64-ace-linux-gnu \
       build/src/host/lib/x86_64-ace-linux-gnu \
       build/host-builtins \
       build/host-runtimes \
@@ -83,9 +83,7 @@ if [ "${1}" = "stop" ] || [ "${1}" = "reset" ]; then
       build/mingw-builtins \
       build/mingw-runtimes \
       build/mingw-compiler-rt \
-      build/windows \
-      build/vcpkg \
-      build/Ace
+      build/vcpkg
   fi
   exit 0
 fi
@@ -156,7 +154,7 @@ download_sha() {
 # download_tag "name" "${NAME_GIT}" "${NAME_TAG}" "CMakeLists.txt"
 # download_sha "name" "${NAME_GIT}" "${NAME_SHA}" "CMakeLists.txt"
 
-LLVM_VER="22.1.7"
+LLVM_VER="23.1.6"
 LLVM_TAG="llvmorg-${LLVM_VER}"
 LLVM_GIT="https://github.com/llvm/llvm-project"
 LLVM_URL="${LLVM_GIT}/releases/download/${LLVM_TAG}/LLVM-${LLVM_VER}-Linux-X64.tar.xz"
@@ -185,17 +183,13 @@ NINJA_TAG="v${NINJA_VER}"
 NINJA_GIT="https://github.com/ninja-build/ninja"
 download_tag "ninja" "${NINJA_GIT}" "${NINJA_TAG}" "CMakeLists.txt"
 
-CLANGD_VER="0.6.0"
-CLANGD_GIT="https://github.com/clangd/vscode-clangd"
-download_tag "clangd" "${CLANGD_GIT}" "${CLANGD_VER}" "package.json"
-
 MINGW_VER="14.0.0"
 MINGW_TAG="v${MINGW_VER}"
 MINGW_GIT="https://github.com/mingw-w64/mingw-w64"
 download_tag "mingw" "${MINGW_GIT}" "${MINGW_TAG}" "configure"
 
-POWERSHELL_VER="7.6.0"
-POWERSHELL_GIT="https://github.com/PowerShell/PowerShell"
+POWERSHELL_VER="7.7.0"
+POWERSHELL_GIT="https://github.com/powershell/powershell"
 POWERSHELL_URL="${POWERSHELL_GIT}/releases/download/v${POWERSHELL_VER}/powershell-${POWERSHELL_VER}-linux-x64.tar.gz"
 download_tar "powershell" "${POWERSHELL_URL}" "powershell.tar.gz" 0 "pwsh"
 
@@ -203,7 +197,7 @@ if [ ! -x build/src/powershell/pwsh ]; then
   chmod +x build/src/powershell/pwsh
 fi
 
-VCPKG_VER="2026.06.01"
+VCPKG_VER="2026.10.16"
 VCPKG_GIT="https://github.com/microsoft/vcpkg"
 download_tag "vcpkg" "${VCPKG_GIT}" "${VCPKG_VER}" "bootstrap-vcpkg.sh"
 
@@ -216,13 +210,7 @@ fi
 if [ ! -e build/src/downloads/cmake.tar.gz ]; then
   print "Downloading cmake.tar.gz ..."
   wget -qO build/src/downloads/cmake.tar.gz \
-    https://github.com/Kitware/CMake/releases/download/v4.3.3/cmake-4.3.3-linux-x86_64.tar.gz
-fi
-
-if [ ! -f build/src/downloads/cmake.zip ]; then
-  print "Downloading cmake.zip ..."
-  wget -qO build/src/downloads/cmake.zip \
-    https://github.com/Kitware/CMake/releases/download/v4.3.3/cmake-4.3.3-windows-x86_64.zip
+    https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-linux-x86_64.tar.gz
 fi
 
 # ======================================================================================================================
@@ -536,7 +524,7 @@ if [ ! -e bin/clang ]; then
 
   print "Stripping llvm binaries ..."
   rm -f bin/clang
-  cp -a build/llvm-install/bin/clang-22 bin/clang
+  cp -a build/llvm-install/bin/clang-23 bin/clang
   for i in clang-format clang-query clang-scan-deps clang-tidy clang++ clangd ld.lld lld lld-link dsymutil \
     llvm-ar llvm-cov llvm-cvtres llvm-cxxfilt llvm-dlltool llvm-dwarfdump llvm-dwp llvm-lib llvm-ml llvm-ml64 \
     llvm-mt llvm-nm llvm-objcopy llvm-objdump llvm-profdata llvm-ranlib llvm-rc llvm-readelf llvm-readobj \
@@ -727,8 +715,8 @@ if [ ! -f build/vcpkg/linux.txt ]; then
     --host-triplet=linux \
     --triplet=linux \
     zlib[core] bzip2[core] liblzma[core] lz4[core] brotli[core] zstd[core] libdeflate[core,compression,decompression,gzip,zlib] \
-    libjpeg-turbo[core] libpng[core] imath[core] openjph[core] openexr[core] libyuv[core] aom[core] libavif[core,aom] draco[core] \
-    freetype[core,zlib,bzip2,brotli,png,subpixel-rendering] harfbuzz[core,freetype] lunasvg[core] plutovg[core] plutosvg[core] \
+    libjpeg-turbo[core] libspng[core] imath[core] openjph[core] openexr[core] libyuv[core] aom[core] libavif[core,aom] draco[core] \
+    freetype[core,zlib,bzip2,brotli,subpixel-rendering] harfbuzz[core,freetype] lunasvg[core] plutovg[core] plutosvg[core] \
     utf8proc[core] openssl[core,tools] spirv-headers[core] spirv-tools[core,tools] glslang[core,opt,tools] shaderc[core] \
     volk[core] vulkan-headers[core] vulkan-utility-libraries[core] vulkan-memory-allocator[core] \
     convectionkernels[core] meshoptimizer[core] recastnavigation[core] polyclipping[core] \
@@ -930,7 +918,6 @@ if [ ! -e sys/mingw/lib/static/libc++.a ]; then
     print "Configuring mingw runtimes ..."
     rm -rf build/mingw-runtimes
     cmake -GNinja -Wno-dev \
-      -DACE_DISABLE_IPO=ON \
       -DCMAKE_BUILD_TYPE=Release \
       -DCMAKE_INSTALL_PREFIX="${ACE}/sys/mingw" \
       -DCMAKE_TOOLCHAIN_FILE="${ACE}/src/toolchains/mingw.cmake" \
@@ -998,7 +985,6 @@ if [ ! -e ${LLVM_RES}/lib/x86_64-w64-windows-gnu/libclang_rt.profile.a ]; then
     print "Configuring mingw compiler-rt ..."
     rm -rf build/mingw-compiler-rt
     cmake -GNinja -Wno-dev \
-      -DACE_DISABLE_IPO=ON \
       -DCMAKE_BUILD_TYPE=Release \
       -DCMAKE_INSTALL_PREFIX="${ACE}/${LLVM_RES}" \
       -DCMAKE_TOOLCHAIN_FILE="${ACE}/src/toolchains/mingw.cmake" \
@@ -1051,9 +1037,9 @@ if [ ! -f build/vcpkg/mingw.txt ]; then
     --host-triplet=linux \
     --triplet=mingw \
     zlib[core] bzip2[core] liblzma[core] lz4[core] brotli[core] zstd[core] libdeflate[core,compression,decompression,gzip,zlib] \
-    libjpeg-turbo[core] libpng[core] imath[core] openjph[core] openexr[core] libyuv[core] aom[core] libavif[core,aom] draco[core] \
-    freetype[core,zlib,bzip2,brotli,png,subpixel-rendering] harfbuzz[core,freetype] lunasvg[core] plutovg[core] plutosvg[core] \
-    utf8proc[core] openssl[core,tools] spirv-headers[core] spirv-tools[core,tools] glslang[core,opt,tools] shaderc[core] \
+    libjpeg-turbo[core] libspng[core] imath[core] openjph[core] openexr[core] libyuv[core] aom[core] libavif[core,aom] draco[core] \
+    freetype[core,zlib,bzip2,brotli,subpixel-rendering] harfbuzz[core,freetype] lunasvg[core] plutovg[core] plutosvg[core] \
+    utf8proc[core] openssl[core] spirv-headers[core] spirv-tools[core] glslang[core,opt] shaderc[core] \
     volk[core] vulkan-headers[core] vulkan-utility-libraries[core] vulkan-memory-allocator[core] \
     convectionkernels[core] meshoptimizer[core] recastnavigation[core] polyclipping[core] \
     simdjson[core,deprecated,threads,utf8-validation] fastgltf[core] glm[core] \
@@ -1087,79 +1073,31 @@ if [ ! -f build/vcpkg/mingw.txt ]; then
     chmod 0644 "sys/mingw/lib/release/${file}"
   done
 
-  verify sys/mingw/lib/debug/libpng16d.a
-  verify sys/mingw/lib/release/libpng16.a
-  rm -f sys/mingw/lib/debug/libpng.a sys/mingw/lib/release/libpng.a
-  mv sys/mingw/lib/debug/libpng16d.a sys/mingw/lib/debug/libpng.a
-  mv sys/mingw/lib/release/libpng16.a sys/mingw/lib/release/libpng.a
-
   env --chdir=build/vcpkg find mingw > build/vcpkg/mingw.txt
 fi
 
 # ======================================================================================================================
-# windows
+# lldb-server
 # ======================================================================================================================
 
-if [ ! -f build/vcpkg/windows.txt ]; then
-  print "Building windows ports ..."
-  VCPKG_DISABLE_METRICS=1 \
-  VCPKG_FORCE_SYSTEM_BINARIES=1 \
-  VCPKG_WORKS_SYSTEM_BINARIES=1 \
-  VCPKG_ROOT="${ACE}/build/src/vcpkg" \
-  PATH="${ACE}/build/src/powershell:${PATH}" \
-  build/src/vcpkg/vcpkg install \
-    --no-print-usage \
-    --overlay-ports="${ACE}/src/ports" \
-    --overlay-triplets="${ACE}/src/triplets" \
-    --downloads-root="${ACE}/build/downloads" \
-    --x-buildtrees-root="${ACE}/build/vcpkg/buildtrees" \
-    --x-packages-root="${ACE}/build/vcpkg/packages" \
-    --x-install-root="${ACE}/build/vcpkg" \
-    --feature-flags=-binarycaching \
-    --host-triplet=linux \
-    --triplet=windows \
-    expat[core] libxml2[core] \
-    zlib[core] liblzma[core] zstd[core] \
-    readline[core] readline-win32[core] \
-    lua[core,cpp,tools] yasm[core,tools]
-  env --chdir=build/vcpkg find windows > build/vcpkg/windows.txt
-fi
-
-if [ ! -e build/windows/ninja-install/bin/ninja.exe ]; then
-  if [ ! -e build/windows/ninja/build.ninja ]; then
-    print "Configuring windows ninja ..."
-    cmake -GNinja -Wno-dev \
-      -DBUILD_TESTING=OFF \
-      -DCMAKE_BUILD_TYPE=Release \
-      -DCMAKE_INSTALL_PREFIX="${ACE}/build/windows/ninja-install" \
-      -DCMAKE_TOOLCHAIN_FILE="${ACE}/src/toolchains/windows.cmake" \
-      -B build/windows/ninja build/src/ninja
-    verify build/windows/ninja/build.ninja
-  fi
-
-  print "Installing windows ninja ..."
-  ninja -C build/windows/ninja install/strip
-  verify build/windows/ninja-install/bin/ninja.exe
-fi
-
-if [ ! -e build/windows/llvm/build.ninja ]; then
-  print "Configuring windows llvm ..."
+if [ ! -e build/mingw/llvm/build.ninja ]; then
+  print "Configuring mingw llvm ..."
   cmake -GNinja -Wno-dev \
     -DCMAKE_BUILD_TYPE=Release \
-    -DCMAKE_INSTALL_PREFIX="${ACE}/build/windows/llvm-install" \
-    -DCMAKE_TOOLCHAIN_FILE="${ACE}/src/toolchains/windows.cmake" \
+    -DCMAKE_INSTALL_PREFIX="${ACE}/build/mingw/llvm-install" \
+    -DCMAKE_TOOLCHAIN_FILE="${ACE}/src/toolchains/mingw.cmake" \
     -DLLVM_NATIVE_TOOL_DIR="${ACE}/build/llvm/tools/clang/stage2-instrumented-bins/tools/clang/stage2-bins/bin" \
     -DLLVM_DEFAULT_TARGET_TRIPLE="x86_64-w64-windows-gnu" \
     -DLLVM_TARGETS_TO_BUILD="X86" \
-    -DLLVM_ENABLE_PROJECTS="clang;clang-tools-extra;lld;lldb" \
+    -DLLVM_ENABLE_PROJECTS="lldb" \
     -DLLVM_ENABLE_BINDINGS=OFF \
     -DLLVM_ENABLE_DOXYGEN=OFF \
     -DLLVM_ENABLE_LIBCXX=ON \
     -DLLVM_ENABLE_RTTI=OFF \
     -DLLVM_ENABLE_LTO=OFF \
-    -DLLVM_ENABLE_LIBXML2=FORCE_ON \
-    -DLLVM_ENABLE_ZLIB=FORCE_ON \
-    -DLLVM_ENABLE_ZSTD=FORCE_ON \
+    -DLLVM_ENABLE_LIBXML2=OFF \
+    -DLLVM_ENABLE_ZLIB=OFF \
+    -DLLVM_ENABLE_ZSTD=OFF \
     -DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON \
     -DLLVM_ENABLE_WARNINGS=OFF \
     -DLLVM_INCLUDE_BENCHMARKS=OFF \
@@ -1168,152 +1106,26 @@ if [ ! -e build/windows/llvm/build.ninja ]; then
     -DLLVM_INCLUDE_DOCS=OFF \
     -DLLVM_USE_LINKER="lld" \
     -DLLVM_USE_SYMLINKS=OFF \
-    -DCLANG_DEFAULT_CXX_STDLIB="libc++" \
-    -DCLANG_DEFAULT_RTLIB="compiler-rt" \
-    -DCLANG_DEFAULT_UNWINDLIB="none" \
-    -DCLANG_DEFAULT_LINKER="lld" \
+    -DLLDB_ENABLE_LZMA=OFF \
     -DLLDB_ENABLE_CURSES=OFF \
     -DLLDB_ENABLE_LIBEDIT=OFF \
     -DLLDB_ENABLE_PYTHON=OFF \
-    -DLLDB_ENABLE_SWIG=ON \
-    -DLLDB_ENABLE_LUA=ON \
-    -DDEFAULT_SYSROOT=".." \
-    -DZLIB_LIBRARY="${ACE}/build/vcpkg/windows/lib/libzs.a" \
-    -DLIBXML2_INCLUDE_DIR="${ACE}/build/vcpkg/windows/include/libxml2" \
-    -DLIBXML2_LIBRARY="${ACE}/build/vcpkg/windows/lib/libxml2.a" \
-    -DLUA_INCLUDE_DIR="${ACE}/build/vcpkg/windows/include" \
-    -DLUA_LIBRARIES="${ACE}/build/vcpkg/windows/lib/liblua.a" \
-    -B build/windows/llvm build/src/llvm/llvm
-  verify build/windows/llvm/build.ninja
+    -DLLDB_ENABLE_SWIG=OFF \
+    -DLLDB_ENABLE_LUA=OFF \
+    -DLLDB_ENABLE_DYNAMIC_SCRIPTINTERPRETERS=OFF \
+    -B build/mingw/llvm build/src/llvm/llvm
+  verify build/mingw/llvm/build.ninja
 fi
 
-if [ ! -e build/windows/llvm-install/lib/lua/lldb.dll ]; then
-  print "Installing windows llvm ..."
-  ninja -C build/windows/llvm \
-    install-lld-stripped \
-    install-lldb-stripped \
-    install-lldb-dap-stripped \
-    install-lldb-argdumper-stripped \
-    install-lldb-lua-library-stripped \
-    install-lldb-server-stripped \
-    install-liblldb-stripped \
-    install-llvm-ar-stripped \
-    install-llvm-nm-stripped \
-    install-llvm-mt-stripped \
-    install-llvm-rc-stripped \
-    install-llvm-cvtres-stripped \
-    install-llvm-cxxfilt-stripped \
-    install-llvm-objcopy-stripped \
-    install-llvm-objdump-stripped \
-    install-llvm-strings-stripped \
-    install-llvm-ranlib-stripped \
-    install-llvm-strip-stripped \
-    install-llvm-size-stripped \
-    install-llvm-cov-stripped \
-    install-llvm-lib-stripped \
-    install-llvm-ml-stripped \
-    install-llvm-ml64-stripped \
-    install-llvm-readobj-stripped \
-    install-llvm-profdata-stripped \
-    install-llvm-symbolizer-stripped \
-    install-llvm-dwarfdump-stripped \
-    install-llvm-dlltool-stripped \
-    install-llvm-windres-stripped \
-    install-llvm-dwp-stripped \
-    install-clang-resource-headers \
-    install-clang-scan-deps-stripped \
-    install-clang-stripped \
-    install-clang-format-stripped \
-    install-clang-query-stripped \
-    install-clang-tidy-stripped \
-    install-clangd-stripped \
-    install-dsymutil-stripped
+if [ ! -e sys/mingw/bin/lldb-server.exe ]; then
+  print "Installing mingw llvm ..."
+  ninja -C build/mingw/llvm \
+    install-lldb-server-stripped
 
-  verify build/windows/llvm-install/lib/lua/lldb.dll
-fi
+  cp build/mingw/llvm-install/bin/lldb-server.exe sys/mingw/bin/
+  chmod 0755 sys/mingw/bin/lldb-server.exe
 
-if [ ! -e build/windows/tools/Makefile ]; then
-  print "Configuring windows tools ..."
-  mkdir -p build/windows/tools
-  env --chdir=build/windows/tools ../../src/mingw/configure \
-    CC="${ACE}/bin/clang" \
-    AR="${ACE}/bin/llvm-ar" \
-    NM="${ACE}/bin/llvm-nm" \
-    RANLIB="${ACE}/bin/llvm-ranlib" \
-    OBJCOPY="${ACE}/bin/llvm-objcopy" \
-    OBJDUMP="${ACE}/bin/llvm-objdump" \
-    STRIP="${ACE}/bin/llvm-strip" \
-    SIZE="${ACE}/bin/llvm-size" \
-    CFLAGS="${MINGW_CFLAGS}" \
-    LDFLAGS="${MINGW_LFLAGS}" \
-    LIBTOOLFLAGS="${MINGW_LFLAGS}" \
-    RCFLAGS="${MINGW_RFLAGS}" \
-    --host=x86_64-w64-mingw32 \
-    --with-default-win32-winnt="0x0A00" \
-    --with-default-msvcrt="ucrt" \
-    --prefix="${ACE}/build/windows/tools-install" \
-    --with-tools="all" \
-    --without-libraries \
-    --without-headers \
-    --without-crt \
-    > build/windows/tools/configure.log 2>&1
-  verify build/windows/tools/Makefile
-fi
-
-if [ ! -e build/windows/tools-install/bin/genidl.exe ]; then
-  print "Installing windows tools ..."
-  env --chdir=build/windows/tools make -j17 install-strip \
-    > build/windows/tools/make-install-strip.log 2>&1
-  verify build/windows/tools-install/bin/genidl.exe
-fi
-
-if [ ! -e build/Ace/mingw.cmake ]; then
-  print "Creating Ace ..."
-  cp -R sys/mingw build/Ace
-  for i in clang clang-format clang-query clang-scan-deps clang-tidy clang++ clangd ld.lld lld lld-link dsymutil \
-    llvm-ar llvm-cov llvm-cvtres llvm-cxxfilt llvm-dlltool llvm-dwarfdump llvm-dwp llvm-lib llvm-ml llvm-ml64 \
-    llvm-mt llvm-nm llvm-objcopy llvm-objdump llvm-profdata llvm-ranlib llvm-rc llvm-readobj llvm-size \
-    llvm-strings llvm-strip llvm-symbolizer llvm-windres lldb lldb-argdumper lldb-dap lldb-server
-  do
-    rm -f build/Ace/bin/${i}.exe
-    cp -a build/windows/llvm-install/bin/${i}.exe build/Ace/bin/
-  done
-
-  rm -f build/Ace/bin/liblldb.dll
-  rm -rf build/Ace/lib/lua; mkdir -p build/Ace/lib/lua
-  cp -a build/windows/llvm-install/bin/liblldb.dll build/Ace/bin/
-  cp -R build/windows/llvm-install/bin/liblldb.dll build/Ace/lib/lua/
-
-  bin/llvm-strip --strip-all -o build/Ace/bin/lua.exe build/vcpkg/windows/tools/lua/lua.exe
-  bin/llvm-strip --strip-all -o build/Ace/bin/luac.exe build/vcpkg/windows/tools/lua/luac.exe
-  bin/llvm-strip --strip-all -o build/Ace/bin/yasm.exe build/vcpkg/windows/tools/yasm/yasm.exe
-  bin/llvm-strip --strip-all -o build/Ace/bin/ytasm.exe build/vcpkg/windows/tools/yasm/ytasm.exe
-  bin/llvm-strip --strip-all -o build/Ace/bin/vsyasm.exe build/vcpkg/windows/tools/yasm/vsyasm.exe
-  bin/llvm-strip --strip-all -o build/Ace/bin/ninja.exe build/windows/ninja-install/bin/ninja.exe
-  bin/llvm-strip --strip-all -o build/Ace/bin/glslc.exe build/vcpkg/mingw/tools/shaderc/glslc.exe
-  bin/llvm-strip --strip-all -o build/Ace/bin/glslang.exe build/vcpkg/mingw/tools/glslang/glslang.exe
-  bin/llvm-strip --strip-all -o build/Ace/bin/openssl.exe build/vcpkg/mingw/tools/openssl/openssl.exe
-  bin/llvm-strip --strip-all -o build/Ace/bin/spirv-as.exe build/vcpkg/mingw/tools/spirv-tools/spirv-as.exe
-  bin/llvm-strip --strip-all -o build/Ace/bin/spirv-cfg.exe build/vcpkg/mingw/tools/spirv-tools/spirv-cfg.exe
-  bin/llvm-strip --strip-all -o build/Ace/bin/spirv-diff.exe build/vcpkg/mingw/tools/spirv-tools/spirv-diff.exe
-  bin/llvm-strip --strip-all -o build/Ace/bin/spirv-dis.exe build/vcpkg/mingw/tools/spirv-tools/spirv-dis.exe
-  bin/llvm-strip --strip-all -o build/Ace/bin/spirv-link.exe build/vcpkg/mingw/tools/spirv-tools/spirv-link.exe
-  bin/llvm-strip --strip-all -o build/Ace/bin/spirv-lint.exe build/vcpkg/mingw/tools/spirv-tools/spirv-lint.exe
-  bin/llvm-strip --strip-all -o build/Ace/bin/spirv-objdump.exe build/vcpkg/mingw/tools/spirv-tools/spirv-objdump.exe
-  bin/llvm-strip --strip-all -o build/Ace/bin/spirv-opt.exe build/vcpkg/mingw/tools/spirv-tools/spirv-opt.exe
-  bin/llvm-strip --strip-all -o build/Ace/bin/spirv-reduce.exe build/vcpkg/mingw/tools/spirv-tools/spirv-reduce.exe
-  bin/llvm-strip --strip-all -o build/Ace/bin/spirv-val.exe build/vcpkg/mingw/tools/spirv-tools/spirv-val.exe
-  bin/llvm-strip --strip-all -o build/Ace/bin/gendef.exe build/windows/tools-install/bin/gendef.exe
-  bin/llvm-strip --strip-all -o build/Ace/bin/genidl.exe build/windows/tools-install/bin/genidl.exe
-
-  rm -rf build/Ace/${LLVM_RES}/lib
-  rm -rf build/Ace/${LLVM_RES}/include
-  mkdir -p build/Ace/${LLVM_RES} build/Ace/${LLVM_RES}/lib
-  cp -R ${LLVM_RES}/lib/x86_64-w64-windows-gnu build/Ace/${LLVM_RES}/lib
-  cp -R ${LLVM_RES}/include build/Ace/${LLVM_RES}/
-
-  cp src/mingw.cmake build/Ace/mingw.cmake
-  verify build/Ace/mingw.cmake
+  verify sys/mingw/bin/lldb-server.exe
 fi
 
 # ======================================================================================================================
@@ -1326,22 +1138,10 @@ if [ ! -e bin/cmake ]; then
   verify bin/cmake
 fi
 
-if [ ! -e build/Ace/bin/cmake.exe ]; then
-  print "Extracting cmake.zip ..."
-  bsdtar xf build/src/downloads/cmake.zip -C build/Ace --strip-components=1
-  verify build/Ace/bin/cmake.exe
-fi
-
-
 # ======================================================================================================================
 # archives
 # ======================================================================================================================
-ACE_VERSION=0.3-rc1
-
-if [ ! -e Ace-${ACE_VERSION}.7z ]; then
-  print "Creating Ace-${ACE_VERSION}.7z ..."
-  env --chdir=build 7zr a "${ACE}/Ace-${ACE_VERSION}.7z" Ace
-fi
+ACE_VERSION=0.4
 
 if [ ! -e ace-${ACE_VERSION}.tar.xz ]; then
   print "Creating ace-${ACE_VERSION}.tar.xz ..."

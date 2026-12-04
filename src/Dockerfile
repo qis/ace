@@ -7,7 +7,7 @@ RUN sed -i 's|http://deb.debian.org/debian|http://mirror.yandex.ru/debian|g' /et
  && apt-get update && apt-get upgrade -y && apt-get dist-upgrade -y && apt-get autoremove -y --purge && apt-get clean \
  && apt-get install -y --no-install-recommends ca-certificates tar unzip wget xz-utils
 
-RUN wget -qO /tmp/cmake.tar.gz https://github.com/Kitware/CMake/releases/download/v4.3.3/cmake-4.3.3-linux-x86_64.tar.gz \
+RUN wget -qO /tmp/cmake.tar.gz https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-linux-x86_64.tar.gz \
  && rm -rf /opt/cmake && mkdir -p /opt/cmake && tar xf /tmp/cmake.tar.gz -C /opt/cmake --strip-components=1 \
  && rm /tmp/cmake.tar.gz
 
@@ -15,11 +15,7 @@ RUN wget -qO /tmp/ninja.zip https://github.com/ninja-build/ninja/releases/downlo
  && rm -f /opt/cmake/bin/ninja && unzip -q /tmp/ninja.zip -d /opt/cmake/bin \
  && rm /tmp/ninja.zip
 
-RUN wget -qO /tmp/node.tar.xz https://mirror.yandex.ru/mirrors/nodejs.org/dist/v24.16.0/node-v24.16.0-linux-x64.tar.xz \
- && rm -rf /opt/node && mkdir -p /opt/node && tar xf /tmp/node.tar.xz -C /opt/node --strip-components=1 \
- && rm /tmp/node.tar.xz
-
-ENV PATH="/opt/cmake/bin:/opt/node/bin:${PATH}"
+ENV PATH="/opt/cmake/bin:${PATH}"
 
 RUN apt-get install -y --no-install-recommends \
  git mmdebstrap proot symlinks curl moreutils patch libarchive-tools p7zip zip \

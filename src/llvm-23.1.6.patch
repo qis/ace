@@ -1,0 +1,39 @@
+diff --git a/lldb/include/lldb/lldb-enumerations.h b/lldb/include/lldb/lldb-enumerations.h
+index 93c252b55..41fa796e0 100644
+--- a/lldb/include/lldb/lldb-enumerations.h
++++ b/lldb/include/lldb/lldb-enumerations.h
+@@ -252,7 +252,7 @@ enum ScriptLanguage {
+   eScriptLanguagePython,
+   eScriptLanguageLua,
+   eScriptLanguageUnknown,
+-  eScriptLanguageDefault = eScriptLanguagePython
++  eScriptLanguageDefault = eScriptLanguageLua
+ };
+ 
+ /// Scripting extension types.
+diff --git a/lldb/source/API/SBFile.cpp b/lldb/source/API/SBFile.cpp
+index ab8e6e152..ef7b5df2b 100644
+--- a/lldb/source/API/SBFile.cpp
++++ b/lldb/source/API/SBFile.cpp
+@@ -10,6 +10,9 @@
+ #include "lldb/API/SBError.h"
+ #include "lldb/Host/File.h"
+ #include "lldb/Utility/Instrumentation.h"
++#ifdef _WIN32
++#include <io.h>
++#endif
+ 
+ using namespace lldb;
+ using namespace lldb_private;
+diff --git a/lldb/tools/lldb-dap/Handler/RequestHandler.cpp b/lldb/tools/lldb-dap/Handler/RequestHandler.cpp
+index f375a409d..5c3251dfc 100644
+--- a/lldb/tools/lldb-dap/Handler/RequestHandler.cpp
++++ b/lldb/tools/lldb-dap/Handler/RequestHandler.cpp
+@@ -276,6 +276,7 @@ llvm::Error BaseRequestHandler::LaunchProcess(
+ }
+ 
+ void BaseRequestHandler::PrintWelcomeMessage() const {
++  return;
+   std::string message;
+   llvm::raw_string_ostream OS(message);
+ 

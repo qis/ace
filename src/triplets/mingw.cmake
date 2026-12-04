@@ -25,16 +25,13 @@ if(PORT STREQUAL "libjpeg-turbo")
   set(VCPKG_C_FLAGS "-DNO_GETENV -DNO_PUTENV")
 endif()
 
-if(PORT STREQUAL "libpng")
-  set(VCPKG_C_FLAGS "-D_WIN32")
-endif()
-
 if(PORT STREQUAL "harfbuzz")
   set(VCPKG_CMAKE_CONFIGURE_OPTIONS "-DCMAKE_LINKER=${ACE}/bin/ld.lld")
 endif()
 
-if(PORT STREQUAL "ncurses" OR PORT STREQUAL "ncurses-narrow")
-  set(VCPKG_C_FLAGS "--sysroot=${ACE}/sys/mingw --target=x86_64-w64-windows-gnu")
+if(PORT STREQUAL "draco")
+  set(VCPKG_C_FLAGS "")
+  set(VCPKG_CXX_FLAGS "-include iterator")
 endif()
 
 if(PORT STREQUAL "glm")

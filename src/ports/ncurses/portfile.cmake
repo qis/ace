@@ -66,6 +66,8 @@ vcpkg_make_configure(
         --without-tack
         --without-tests
         --with-pkg-config-libdir=libdir
+        --with-terminfo-dirs=/etc/terminfo:/lib/terminfo:/usr/share/terminfo
+        --with-default-terminfo-dir=/usr/share/terminfo
 )
 vcpkg_make_install()
 vcpkg_fixup_pkgconfig()
