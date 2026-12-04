@@ -2,23 +2,10 @@
 Self-contained C23/C++23 toolchain and SDK for Linux game development and Windows cross-compilation.
 
 ```
-Architectures: x86-64 (C), x86-64-v3 / AVX2 (C++)
+Architectures: x86-64 (C), x86-64-v3/AVX2 (C++)
 Linux Sysroot: Debian 12 (Bookworm)
 MinGW Runtime: UCRT
 ```
-
-## Features
-* **Relocatable Linux Toolchain:** PGO, ThinLTO, and BOLT-optimized LLVM 23 toolchain
-  with `libc++` (unstable ABI v2, C++26 `import std;`), `compiler-rt`, `libunwind`,
-  `clangd`, `clang-tidy`, `clang-format`, CMake, and Ninja.
-* **Cross-Compilation for Windows:** Out-of-the-box MinGW-w64 (UCRT) headers, import libraries,
-  static `libc++`, and prebuilt static libraries (`SDL3`, `Vulkan`, `FreeType`, `HarfBuzz`,
-  `OpenEXR`, `libavif`, `libspng`, `KTX`, `Lua`, `simdjson`, `fastgltf`, etc.).
-* **Split C / C++ Architecture Targets:** C defaults to `-march=x86-64` (Windows 7 `0x0601` / Debian 12 baseline)
-  for lightweight CPU/AVX2-checking launchers, while C++ defaults to `-march=x86-64-v3 -mavx2`
-  for game engines and shared libraries.
-* **Remote Windows Debugging:** Includes standalone `sys/mingw/bin/lldb-server.exe` for debugging
-  cross-compiled Windows binaries directly from Linux `lldb` / `lldb-dap` (with Lua scripting enabled by default).
 
 ## Build
 Build instructions.
@@ -61,7 +48,10 @@ source /etc/profile.d/ace.sh
 ```
 
 ## Usage
-Use the following `CMakePresets.json` template:
+Use this template to configure CMake projects:
+
+<details>
+<summary><b>CMakePresets.json</b></summary>
 
 ```json
 {
@@ -147,16 +137,18 @@ Use the following `CMakePresets.json` template:
 }
 ```
 
+</details>
+
 ## Windows
 Debug cross-compiled applications over the network.
 
-1. Copy `${ACE}/sys/mingw/bin/lldb-server.exe` to your Windows machine and start it:
+1. Copy `${ACE}/sys/mingw/bin/lldb-server.exe` to the Windows debug machine and start it:
 
-```powershell
+```bat
 lldb-server.exe platform --listen "*:12345" --server
 ```
 
-2. Connect from Linux:
+2. Connect to the server from the Linux development machine:
 
 ```sh
 "${ACE}/bin/lldb" \
