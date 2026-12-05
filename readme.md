@@ -10,6 +10,27 @@ MinGW Runtime: UCRT
 ## Build
 Build instructions.
 
+<details>
+<summary><b>WSL</b></summary>
+
+Configure WSL2 in `%UserProfile%\.wslconfig`.
+
+```ini
+[wsl2]
+firewall=false
+autoProxy=true
+networkingMode=mirrored
+kernelCommandLine=vsyscall=emulate
+nestedVirtualization=true
+maxCrashDumpCount=-1
+guiApplications=true
+processors=16
+memory=20GB
+swap=44GB
+```
+
+</details>
+
 ```sh
 # Install dependencies.
 sudo apt install bash docker.io git sudo
@@ -48,7 +69,7 @@ source /etc/profile.d/ace.sh
 ```
 
 ## Usage
-Use this template to configure CMake projects:
+Use [linux.cmake](linux.cmake) and [mingw.cmake](mingw.cmake) as CMake toolchain files.
 
 <details>
 <summary><b>CMakePresets.json</b></summary>
@@ -69,17 +90,13 @@ Use this template to configure CMake projects:
       "installDir": "${sourceDir}/build/${presetName}/install",
       "architecture": { "strategy": "external", "value": "x64" },
       "warnings": { "dev": false },
-      "cacheVariables": {
-        "CMAKE_EXPORT_COMPILE_COMMANDS": true,
-        "CMAKE_VERBOSE_MAKEFILE": false
-      }
+      "cacheVariables": {}
     },
     {
       "hidden": true,
       "name": "linux",
       "inherits": "default",
-      "toolchainFile": "$env{ACE}/linux.cmake",
-      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" }
+      "toolchainFile": "$env{ACE}/linux.cmake"
     },
     {
       "hidden": true,
@@ -89,6 +106,7 @@ Use this template to configure CMake projects:
     },
     {
       "name": "linux-debug",
+      "displayName": "Linux: Debug",
       "inherits": "linux",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
@@ -97,6 +115,7 @@ Use this template to configure CMake projects:
     },
     {
       "name": "linux-release",
+      "displayName": "Linux: Release",
       "inherits": "linux",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release"
@@ -104,6 +123,7 @@ Use this template to configure CMake projects:
     },
     {
       "name": "linux-relwithdebinfo",
+      "displayName": "Linux: RelWithDebInfo",
       "inherits": "linux",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "RelWithDebInfo",
@@ -112,6 +132,7 @@ Use this template to configure CMake projects:
     },
     {
       "name": "mingw-debug",
+      "displayName": "MinGW: Debug",
       "inherits": "mingw",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
@@ -120,6 +141,7 @@ Use this template to configure CMake projects:
     },
     {
       "name": "mingw-release",
+      "displayName": "MinGW: Release",
       "inherits": "mingw",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release"
@@ -127,6 +149,7 @@ Use this template to configure CMake projects:
     },
     {
       "name": "mingw-relwithdebinfo",
+      "displayName": "MinGW: RelWithDebInfo",
       "inherits": "mingw",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "RelWithDebInfo",
